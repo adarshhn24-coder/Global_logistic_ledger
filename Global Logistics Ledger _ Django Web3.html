@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://127.0.0.1:8000/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <title>Global Logistics Ledger | Django Web3</title>
+    <link href="./Global Logistics Ledger _ Django Web3_files/bootstrap.min.css" rel="stylesheet">
+    <script src="./Global Logistics Ledger _ Django Web3_files/chart.js.download"></script>
+    <style>
+        :root { --cyan: #00f2ff; --bg: #0b0d11; --panel: rgba(255, 255, 255, 0.05); }
+        body { background: var(--bg); color: #e0e0e0; font-family: 'Inter', sans-serif; display: flex; }
+        .sidebar { width: 260px; height: 100vh; background: #0f1117; padding: 2rem; border-right: 1px solid rgba(0,242,255,0.1); position: fixed; }
+        .main-content { margin-left: 260px; padding: 3rem; width: 100%; }
+        .glass-panel { background: var(--panel); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+        .nav-btn { width: 100%; background: none; border: none; color: #888; text-align: left; padding: 1rem; border-radius: 8px; transition: 0.3s; margin-bottom: 0.5rem; }
+        .nav-btn.active { background: rgba(0,242,255,0.1); color: var(--cyan); border-left: 4px solid var(--cyan); }
+        .stat-card { text-align: center; padding: 1.5rem; border-radius: 12px; background: linear-gradient(145deg, #161b22, #0b0d11); border: 1px solid rgba(0,242,255,0.2); }
+        .btn-cyan { background: var(--cyan); color: #000; font-weight: 700; border: none; }
+        .text-cyan { color: var(--cyan); }
+        input.form-control { background: #161b22; border: 1px solid #30363d; color: #fff; }
+        input.form-control:focus { background: #1c2128; border-color: var(--cyan); color: #fff; box-shadow: none; }
+    </style>
+<link type="text/css" rel="stylesheet" href="chrome-extension://fheoggkfdfchfphceeifdbepaooicaho/css/mcafee_fonts.css"></head>
+<body>
+    <div class="sidebar">
+        <h3 class="text-cyan mb-5">LOGI-CHAIN</h3>
+        <button class="nav-btn active" onclick="showView(&#39;registry&#39;)" fdprocessedid="at4a6">📦 Registry</button>
+        <button class="nav-btn" onclick="showView(&#39;analytics&#39;)" fdprocessedid="93hgv6">📊 BI Dashboard</button>
+    </div>
+
+    <div class="main-content">
+        <!-- Analytics -->
+        <div id="analytics" class="view-section" style="display: none;">
+            <div class="row g-4 mb-4">
+                <div class="col-md-4"><div class="stat-card"><h5>Total Volume</h5><h2 id="st-total">8</h2></div></div>
+                <div class="col-md-4"><div class="stat-card"><h5>Active Transits</h5><h2 id="st-active">1</h2></div></div>
+                <div class="col-md-4"><div class="stat-card"><h5>Success Rate</h5><h2 id="st-rate">62%</h2></div></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6"><div class="glass-panel"><canvas id="statusChart" style="box-sizing: border-box; display: block; height: 377px; width: 377px;" width="565" height="565"></canvas></div></div>
+                <div class="col-md-6"><div class="glass-panel"><h5>Chain Status</h5><hr><p>Network: <span class="text-cyan">Ganache Local</span></p><p>Latency: <span class="text-cyan">12ms</span></p></div></div>
+            </div>
+        </div>
+
+        <!-- Registry -->
+        <div id="registry" class="view-section" style="display: block;">
+            <div class="glass-panel">
+                <h4>Initialize Smart Shipment</h4>
+                <div class="row g-3">
+                    <div class="col-md-3"><input type="text" id="desc" class="form-control" placeholder="Description" fdprocessedid="5hztd"></div>
+                    <div class="col-md-2"><input type="text" id="phone" class="form-control" placeholder="Phone" fdprocessedid="bu3dto"></div>
+                    <div class="col-md-2"><input type="text" id="loc" class="form-control" placeholder="Location" fdprocessedid="l7645"></div>
+                    <div class="col-md-2"><input type="number" id="eta" class="form-control" placeholder="ETA (Hrs)" fdprocessedid="kpy2zi"></div>
+                    <div class="col-md-2"><input type="password" id="pin" class="form-control" placeholder="Secret PIN" fdprocessedid="d1nsn8"></div>
+                    <div class="col-md-1"><button class="btn btn-cyan w-100" onclick="createShipment()" fdprocessedid="0k6x1">Deploy</button></div>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <div class="d-flex justify-content-between mb-4">
+                    <h4>Global Ledger</h4>
+                    <input type="text" id="search" class="form-control w-25" placeholder="Search Shipment..." onkeyup="refreshUI()" fdprocessedid="sahdhf">
+                </div>
+                <table class="table table-dark">
+                    <thead><tr><th>ID</th><th>Manifest</th><th>Phone</th><th>Location</th><th>Journey</th><th>Action</th></tr></thead>
+                    <tbody id="ledgerTable"><tr>
+                    <td>#1</td><td>Swift</td><td>88907899045</td><td>590016</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:100%; background:#00ff88"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(1)" fdprocessedid="vbds5d">Update</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>#2</td><td>Electronics Package</td><td>9876543210</td><td>Mumbai</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:30%; background:#00f2ff"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(2)" fdprocessedid="0rempi">Update</button>
+                        <button class="btn btn-sm btn-outline-success" onclick="verify(2)" fdprocessedid="u59mjif">Verify</button>
+                    </td>
+                </tr><tr>
+                    <td>#3</td><td>Car Seats</td><td>77880990563</td><td>Final Destination</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:100%; background:#00ff88"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(3)" fdprocessedid="djcken">Update</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>#4</td><td>Bmw</td><td>67880990563</td><td>Final Destination</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:100%; background:#00ff88"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(4)" fdprocessedid="ts48dz">Update</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>#5</td><td>Nexa</td><td>67880990890</td><td>Final Destination</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:100%; background:#00ff88"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(5)" fdprocessedid="bwhr4">Update</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>#6</td><td>Nexa</td><td>67880990890</td><td>Gujrat</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:30%; background:#00f2ff"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(6)" fdprocessedid="kbl7n">Update</button>
+                        <button class="btn btn-sm btn-outline-success" onclick="verify(6)" fdprocessedid="1vw4g">Verify</button>
+                    </td>
+                </tr><tr>
+                    <td>#7</td><td>Nexa</td><td>67880990890</td><td>Final Destination</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:100%; background:#00ff88"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(7)" fdprocessedid="7z3hak">Update</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>#8</td><td>TATA</td><td>67880990890</td><td>1111</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:65%; background:#00f2ff"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(8)" fdprocessedid="d5nyx">Update</button>
+                        <button class="btn btn-sm btn-outline-success" onclick="verify(8)" fdprocessedid="kakjh">Verify</button>
+                    </td>
+                </tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let myChart;
+        async function refreshUI() {
+            const res = await fetch('/api/list/');
+            const data = await res.json();
+            const search = document.getElementById('search').value.toLowerCase();
+            const filtered = data.shipments.filter(s => s.phone.includes(search) || s.desc.toLowerCase().includes(search));
+            
+            renderTable(filtered);
+            updateStats(data);
+            renderChart(data.stats);
+        }
+
+        function renderTable(list) {
+            const tbody = document.getElementById('ledgerTable');
+            tbody.innerHTML = list.map(s => {
+                const prog = s.status === 0 ? 30 : (s.status === 1 ? 65 : 100);
+                const color = s.status === 2 ? '#00ff88' : '#00f2ff';
+                return `<tr>
+                    <td>#${s.id}</td><td>${s.desc}</td><td>${s.phone}</td><td>${s.loc}</td>
+                    <td><div class="progress" style="height:6px; background:#222;"><div class="progress-bar" style="width:${prog}%; background:${color}"></div></div></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="updateNode(${s.id})">Update</button>
+                        ${s.status < 2 ? `<button class="btn btn-sm btn-outline-success" onclick="verify(${s.id})">Verify</button>` : ''}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function createShipment() {
+            const body = { desc: document.getElementById('desc').value, phone: document.getElementById('phone').value, loc: document.getElementById('loc').value, eta: document.getElementById('eta').value, secret: document.getElementById('pin').value };
+            await fetch('/api/ship/', { method: 'POST', body: JSON.stringify(body), headers: {'Content-Type': 'application/json'} });
+            refreshUI();
+        }
+
+        async function updateNode(id) {
+            const loc = prompt("New Location:");
+            const status = prompt("New Status (0:Pending, 1:Transit, 2:Delivered):");
+            await fetch('/api/update/', { method: 'POST', body: JSON.stringify({id, loc, status, eta:0}), headers: {'Content-Type': 'application/json'} });
+            refreshUI();
+        }
+
+        async function verify(id) {
+            const secret = prompt("Enter PIN:");
+            const res = await fetch('/api/verify/', { method: 'POST', body: JSON.stringify({id, secret}), headers: {'Content-Type': 'application/json'} });
+            if(res.ok) alert("Verified!"); else alert("Failed!");
+            refreshUI();
+        }
+
+        function updateStats(data) {
+            document.getElementById('st-total').innerText = data.stats.total;
+            document.getElementById('st-active').innerText = data.stats.transit;
+            document.getElementById('st-rate').innerText = data.success_rate + '%';
+        }
+
+        function renderChart(stats) {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            if(myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: ['Pending', 'Transit', 'Delivered'], datasets: [{ data: [stats.pending, stats.transit, stats.delivered], backgroundColor: ['#ff00ff', '#00f2ff', '#00ff88'], borderWidth: 0 }] },
+                options: { plugins: { legend: { labels: { color: '#fff' } } } }
+            });
+        }
+
+        function showView(v) {
+            document.querySelectorAll('.view-section').forEach(s => s.style.display = 'none');
+            document.getElementById(v).style.display = 'block';
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        window.onload = refreshUI;
+    </script>
+
+<span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span><span id="PING_CONTENT_APS_BALLOON" style="display: none;"></span></body></html>
